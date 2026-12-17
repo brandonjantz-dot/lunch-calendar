@@ -1,0 +1,33 @@
+name: Update lunch calendar
+
+on:
+  schedule:
+    - cron: "17 11 * * *"   # daily, about 5-6 am Central
+  workflow_dispatch:        # adds a "Run workflow" button
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 make_calendar.py
+        env:
+          MENU_SOURCE: ${{ secrets.MENU_SOURCE }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: public
+      - id: deploy
+        uses: actions/deploy-pages@v5
